@@ -192,22 +192,33 @@ class StubClassifier:
         self.max_chars = None
 
     def request(self, method, path, **kwargs):
-        """Call the API, waiting out rate limits and server errors."""
-        for attempt in range(5):
-            response = self.session.request(
-                method, LLM_URL + path, timeout=300, **kwargs
-            )
-            if response.status_code != 429 and response.status_code < 500:
-                return response
+        """
+        Call the API, retrying on dropped connections, timeouts, rate limits
+        and server errors. Raise RequestException if it keeps failing.
+        """
+        attempts = 5
+        for attempt in range(attempts):
+            wait = 30 * 2**attempt
             try:
-                wait = int(response.headers.get("Retry-After", ""))
-            except ValueError:
-                wait = 30 * 2**attempt
-            pywikibot.output(
-                "HTTP %d, waiting %d s" % (response.status_code, wait)
-            )
+                response = self.session.request(
+                    method, LLM_URL + path, timeout=300, **kwargs
+                )
+            except (requests.ConnectionError, requests.Timeout) as e:
+                if attempt == attempts - 1:
+                    raise
+                problem = str(e)
+            else:
+                status = response.status_code
+                if status != 429 and status < 500:
+                    return response
+                if attempt == attempts - 1:
+                    response.raise_for_status()
+                problem = "HTTP %d" % status
+                retry_after = response.headers.get("Retry-After", "")
+                if retry_after.isdigit():
+                    wait = int(retry_after)
+            pywikibot.output("%s, retrying in %d s" % (problem, wait))
             time.sleep(wait)
-        response.raise_for_status()
 
     def get_budget(self):
         """Characters of article text that fit in the context window."""
@@ -475,7 +486,10 @@ ORDER BY p.page_id
             old_text = page.text
             try:
                 self.treat(page)
-            except pywikibot.exceptions.Error as e:
+            except (
+                pywikibot.exceptions.Error,
+                requests.RequestException,
+            ) as e:
                 pywikibot.error("%s: %s" % (page, e))
                 continue
             if page.text != old_text and before:
