@@ -31,6 +31,7 @@ import mwparserfromhell
 import pywikibot
 import requests
 from pywikibot import pagegenerators
+from mwparserfromhell.nodes import Wikilink
 from pywikibot.comms import http
 
 SUMMARY = (
@@ -449,17 +450,34 @@ ORDER BY p.page_id
         )
 
     def add_template(self, text, name):
-        """Replace the generic stub templates, or append at the end."""
+        """
+        Remove the generic stub templates, if any, and add the new template
+        at the end of the article, before the categories. A generic template
+        found elsewhere is thus moved.
+        """
         template = "{{%s}}" % name
         code = mwparserfromhell.parse(text)
         generic = self.generic_nodes(code)
-        if not generic:
-            return text.rstrip() + "\n\n" + template
-
-        code.replace(generic[0], template)
-        for node in generic[1:]:
+        for node in generic:
             code.remove(node)
-        return re.sub(r"\n{3,}", "\n\n", str(code))
+
+        nodes = code.nodes
+        position = len(nodes)
+        for index, node in enumerate(nodes):
+            if isinstance(node, Wikilink) and re.match(
+                r"\s*(رده|[Cc]ategory)\s*:", str(node.title)
+            ):
+                position = index
+                break
+        before = "".join(str(n) for n in nodes[:position])
+        after = "".join(str(n) for n in nodes[position:])
+
+        result = before.rstrip() + "\n\n" + template
+        if after.strip():
+            result += "\n\n" + after.lstrip("\n")
+        if generic:
+            result = re.sub(r"\n{3,}", "\n\n", result)
+        return result
 
     def treat(self, page):
         if not self.needs_stub(page):
