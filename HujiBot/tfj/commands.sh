@@ -13,3 +13,4 @@ tfj run "nightly" --command ~/tfj/jobs/nightly.sh -e ~/tfj/logs/nightly.log -o ~
 tfj run "weekly" --command ~/tfj/jobs/weekly.sh -e ~/tfj/logs/weekly.log -o ~/tfj/logs/weekly.log --image "python3.13" --schedule "0 11 * * 5"
 tfj run "weekly-en" --command ~/tfj/jobs/weekly-en.sh -e ~/tfj/logs/weekly-en.log -o ~/tfj/logs/weekly-en.log --image "python3.13" --schedule "0 11 * * 5"
 tfj run "weekly-slow" --command ~/tfj/jobs/weekly-slow.sh -e ~/tfj/logs/weekly-slow.log -o ~/tfj/logs/weekly-slow.log --image "python3.13" --schedule "30 10 * * 5"
+tfj run "mark-stubs" --command ~/tfj/jobs/mark-stubs.sh -e ~/tfj/logs/mark-stubs.log -o ~/tfj/logs/mark-stubs.log --image "python3.13"
