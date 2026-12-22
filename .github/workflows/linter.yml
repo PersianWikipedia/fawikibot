@@ -3,6 +3,8 @@ on: [push]
 jobs:
   flake8-lint:
     runs-on: ubuntu-latest
+    permissions: 
+      contents: read
     name: Lint test with flake8
     steps:
       - name: Check out source repository
