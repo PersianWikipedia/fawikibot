@@ -31,7 +31,7 @@ import toolforge
 class ImportBlockBot:
     def __init__(self):
         self.site = pywikibot.Site()
-        self.target = "ویکی‌پدیا:گزارش دیتابیس/درون‌ریزی بستن‌های سراسری آی‌پی"
+        self.target = "ویکی‌پدیا:گزارش پایگاه داده/درون‌ریزی بستن‌های سراسری آی‌پی"
         self.summary = "روزآمدسازی نتایج (وظیفه ۲۲)"
         self.blocksummary = "{{پروکسی باز}}"
 

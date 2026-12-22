@@ -24,7 +24,7 @@ from cidr_trie import PatriciaTrie
 class FindRangesBot:
     def __init__(self):
         self.site = pywikibot.Site()
-        self.target = "ویکی‌پدیا:گزارش دیتابیس/کشف پروکسی/بازه"
+        self.target = "ویکی‌پدیا:گزارش پایگاه داده/کشف پروکسی/بازه"
         self.summary = "روزآمدسازی نتایج (وظیفه ۲۲)"
         self.IPv4cache = PatriciaTrie()
         self.IPv6cache = PatriciaTrie()

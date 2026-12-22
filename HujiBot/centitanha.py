@@ -27,7 +27,7 @@ class CentiTanhaBot:
         self.site = pywikibot.Site()
         self.summary = "به روز کردن آمار"
         self.output_page = (
-            "وپ:گزارش دیتابیس/"
+            "وپ:گزارش پایگاه داده/"
             + "کاربران فعال ویکی‌پدیا بر پایه شاخص سانتی‌تنها"
         )
 

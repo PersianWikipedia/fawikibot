@@ -30,7 +30,7 @@ from cidr_trie import PatriciaTrie
 class FindProxyBot:
     def __init__(self):
         self.site = pywikibot.Site()
-        self.target = "ویکی‌پدیا:گزارش دیتابیس/کشف پروکسی"
+        self.target = "ویکی‌پدیا:گزارش پایگاه داده/کشف پروکسی"
         self.summary = "روزآمدسازی نتایج (وظیفه ۲۲)"
         self.blocksummary = "{{پروکسی باز}}"
         self.IPQSkey = config.findproxy["IPQSkey"]
